@@ -1,0 +1,14 @@
+{
+  "name": "high_cooperative_seed1",
+  "level": "high",
+  "reward_mode": "cooperative",
+  "seed": 1,
+  "total_timesteps": 100352,
+  "env_steps": 100352,
+  "train_time_s": 74.9,
+  "steps_to_convergence_env": 40960.0,
+  "low_level_policy": "checkpoints/low_level_seed0.zip",
+  "community_cost": 2.4236444676191056,
+  "episode_reward": -0.6082455706113092,
+  "model": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\checkpoints\\high_cooperative_seed1.zip"
+}

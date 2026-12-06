@@ -379,7 +379,9 @@ Sums run over `t` within an episode and, where stated, over houses.
    threshold 0). Otherwise it stores the surplus, and once the battery is full the env exports it
    (sells). It triggers on *low* community supply: when supply is high, the pool is saturated and
    shared energy would only spill to the utility at the feed-in price.
-5. **Flat MARL**: same algorithm, acting on the primitive action, without hierarchy.
+5. **Flat MARL**: same algorithm, acting on the primitive action, without hierarchy. It is trained
+   for the same number of env hours as the high level. The low level's pre-training is extra
+   experience that only the hierarchy gets, and results must say so.
 6. **HRL with a rule-based low level**: the learned high level drives a proportional tracker
    `v = clip((soc_ref − soc) / Δ_max, −1, 1)`. This tests whether the learned low level adds value
    (C8).

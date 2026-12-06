@@ -1,0 +1,14 @@
+{
+  "name": "high_competitive_seed0",
+  "level": "high",
+  "reward_mode": "competitive",
+  "seed": 0,
+  "total_timesteps": 100352,
+  "env_steps": 100352,
+  "train_time_s": 74.2,
+  "steps_to_convergence_env": 20480.0,
+  "low_level_policy": "checkpoints/low_level_seed0.zip",
+  "community_cost": 2.4470861016753505,
+  "episode_reward": -0.6117715254188376,
+  "model": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\checkpoints\\high_competitive_seed0.zip"
+}

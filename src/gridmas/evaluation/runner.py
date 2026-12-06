@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 import numpy as np
@@ -39,14 +39,29 @@ def evaluate(
     per-training-run values (``steps_to_convergence``, ``train_time_s``) broadcast to every row;
     they are NaN for non-learned policies.
     """
+    return evaluate_with(env, policy.name, lambda seed: play_episode(env, policy, seed), seeds, run_info)
+
+
+def evaluate_with(
+    env: MicrogridParallelEnv,
+    name: str,
+    play: Callable[[int], tuple[list[StepInfos], list[dict[str, float]]]],
+    seeds: Iterable[int],
+    run_info: dict[str, Any] | None = None,
+) -> pd.DataFrame:
+    """Like ``evaluate`` for any way of playing an episode (e.g. a hierarchical policy).
+
+    ``play(seed)`` returns per-step env infos and extrinsic rewards; ``env`` is a plain microgrid
+    env with the same config, used for the no-battery reference.
+    """
     agents = list(env.possible_agents)
     reference = NoBatteryPolicy()
     run_info = {"steps_to_convergence": np.nan, "train_time_s": np.nan, **(run_info or {})}
     rows = []
     for seed in seeds:
         base_infos, _ = play_episode(env, reference, seed)
-        infos, rewards = play_episode(env, policy, seed)
-        row = {"policy": policy.name, "reward_mode": env.reward_mode, "seed": seed}
+        infos, rewards = play(seed)
+        row = {"policy": name, "reward_mode": env.reward_mode, "seed": seed}
         row.update(episode_metrics(infos, rewards, agents, house_costs(base_infos, agents)))
         row.update(run_info)
         rows.append(row)

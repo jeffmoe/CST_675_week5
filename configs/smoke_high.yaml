@@ -1,0 +1,24 @@
+# Smoke test for high-level and flat training: a few thousand steps, rule-based low level
+# (so it does not depend on a trained low-level checkpoint).
+extends: default.yaml
+
+experiment:
+  prefix: smoke_
+
+training:
+  seeds: [0]
+  high_level:
+    total_timesteps: 1024
+    n_envs: 2
+    curve_eval_seeds: 2
+    low_level_policy: proportional
+    ppo: {n_steps: 32, batch_size: 64, n_epochs: 2}
+  flat:
+    total_timesteps: 2048
+    n_envs: 2
+    curve_eval_seeds: 2
+    ppo: {n_steps: 64, batch_size: 128, n_epochs: 2}
+
+evaluation:
+  seeds: {start: 10000, count: 2}
+  interval_steps: 512

@@ -57,7 +57,8 @@ hrl:
 training:
   reward: cooperative         # cooperative | competitive
   gamma: 0.99
-  seed: 0
+  seed: 0                     # low-level run
+  seeds: [0, 1, 2]            # high-level and flat runs (design.md §6)
   low_level:
     total_timesteps: 200000   # SB3 timesteps = agent-steps (4 per env step)
     n_envs: 4                 # env copies; one PPO policy shared by all 4 x 4 household slots
@@ -65,6 +66,33 @@ training:
     ppo:
       learning_rate: 0.0003
       n_steps: 128            # per slot: 16 slots -> 2048 samples per update
+      batch_size: 256
+      n_epochs: 10
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      net_arch: [64, 64]
+  high_level:
+    total_timesteps: 100000   # SB3 timesteps = agent decisions; x K hours / 4 agents = 100k env hours
+    n_envs: 4
+    curve_eval_seeds: 10
+    low_level_policy: checkpoints/low_level_seed0.zip   # or "proportional" for the rule-based tracker
+    ppo:
+      learning_rate: 0.0003
+      n_steps: 64             # per slot: 16 slots -> 1024 decisions per update
+      batch_size: 256
+      n_epochs: 10
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.01
+      net_arch: [64, 64]
+  flat:
+    total_timesteps: 400000   # agent-hours; / 4 agents = 100k env hours, matching the high level
+    n_envs: 4
+    curve_eval_seeds: 10
+    ppo:
+      learning_rate: 0.0003
+      n_steps: 128
       batch_size: 256
       n_epochs: 10
       gae_lambda: 0.95

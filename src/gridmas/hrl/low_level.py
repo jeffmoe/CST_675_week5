@@ -85,6 +85,18 @@ class LowLevelParallelEnv(ParallelEnv):
         """Goals to use at the next segment start (overrides goal_fn and random sampling)."""
         self._pending_goals = dict(goals)
 
+    def assign_goals(self, goals: dict[str, Goal]) -> dict[str, np.ndarray]:
+        """Replace the goals of the segment that starts now; returns the updated observations.
+
+        Used by the high level, which chooses goals after seeing the segment-start observation.
+        """
+        if self.env.t % self.hrl.interval:
+            raise RuntimeError("goals can only be assigned at a segment start")
+        self.segment_start_soc = self.env.soc.copy()
+        self.goals = {a: goals[a] for a in self.possible_agents}
+        self._pending_goals = {}
+        return self._augment(self.env.observe())
+
     def _start_segment(self, env_obs: dict[str, np.ndarray]) -> None:
         self.segment_start_soc = self.env.soc.copy()
         new = {}

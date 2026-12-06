@@ -1,0 +1,14 @@
+{
+  "name": "flat_competitive_seed0",
+  "level": "flat",
+  "reward_mode": "competitive",
+  "seed": 0,
+  "total_timesteps": 401408,
+  "env_steps": 100352,
+  "train_time_s": 73.5,
+  "steps_to_convergence_env": 70144.0,
+  "low_level_policy": null,
+  "community_cost": 3.7361338278157725,
+  "episode_reward": -0.9340334569539431,
+  "model": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\checkpoints\\flat_competitive_seed0.zip"
+}

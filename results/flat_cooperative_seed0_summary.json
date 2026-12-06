@@ -1,0 +1,14 @@
+{
+  "name": "flat_cooperative_seed0",
+  "level": "flat",
+  "reward_mode": "cooperative",
+  "seed": 0,
+  "total_timesteps": 401408,
+  "env_steps": 100352,
+  "train_time_s": 73.8,
+  "steps_to_convergence_env": 65024.0,
+  "low_level_policy": null,
+  "community_cost": 3.9775207521991365,
+  "episode_reward": -1.0005610739498818,
+  "model": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\checkpoints\\flat_cooperative_seed0.zip"
+}

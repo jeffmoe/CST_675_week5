@@ -135,6 +135,10 @@ class MicrogridParallelEnv(ParallelEnv):
             self.agents = []
         return obs, rewards, terminations, truncations, infos
 
+    def observe(self) -> dict[str, np.ndarray]:
+        """Current observations of the live agents (same as the last reset/step returned)."""
+        return self._observations()
+
     def state(self) -> np.ndarray:
         """Global state for centralised training only (design.md §2.2 privacy rule)."""
         return np.concatenate([self._obs_for(i) for i in range(self.n)])
