@@ -238,3 +238,6 @@ checkpoints/
 !results/
 !results/*.csv
 !results/plots/
+
+# The template's env/ and ENV/ (virtualenv names) would otherwise hide the env package
+!src/gridmas/env/
