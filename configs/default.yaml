@@ -1,7 +1,8 @@
 # Default experiment configuration for gridmas.
 # Values mirror docs/design.md §9; that document is the source of truth.
 
-experiment: {}
+experiment:
+  name: low_level
 
 env:
   n_houses: 4                 # informational; the houses list below is authoritative
@@ -48,10 +49,28 @@ reward:
 
 agents: {}
 
-hrl: {}
+hrl:
+  interval: 4                 # K, steps per high-level segment
+  targets: [0.1, 0.3, 0.5, 0.7, 0.9]
+  beta: 0.1                   # weight of the extrinsic reward in the low-level reward
 
 training:
   reward: cooperative         # cooperative | competitive
+  gamma: 0.99
+  seed: 0
+  low_level:
+    total_timesteps: 200000   # SB3 timesteps = agent-steps (4 per env step)
+    n_envs: 4                 # env copies; one PPO policy shared by all 4 x 4 household slots
+    curve_eval_seeds: 10      # evaluation days 10000-10009 for the learning curve
+    ppo:
+      learning_rate: 0.0003
+      n_steps: 128            # per slot: 16 slots -> 2048 samples per update
+      batch_size: 256
+      n_epochs: 10
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      net_arch: [64, 64]
 
 evaluation:
   seeds: {start: 10000, count: 30}   # held-out days 10000-10029, disjoint from training

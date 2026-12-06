@@ -291,6 +291,12 @@ r_low,i,t = −|soc_i,t+1 − soc_ref_t+1| / Δ_max  +  β · r_ext,i,t
 `β = 0.1`; the ablation `β = 0` gives pure goal tracking. The linear ramp spreads charging across the
 segment instead of front-loading it, which also helps the feeder.
 
+**Training the low level.** The low level is trained before the high level, on goals drawn
+uniformly from all 10 (mode, target) pairs, independently for every agent at every segment start.
+One PPO policy is shared by all households (parameter sharing over the goal-conditioned 18-dim
+observation). Goal-tracking accuracy is reported against the proportional tracker of §7.3 on the
+evaluation days, with goals drawn from each day's seed so every policy faces the same goals.
+
 ### 5.4 Terminal SoC credit
 
 This is added to the extrinsic reward at the final step `t = 23`:

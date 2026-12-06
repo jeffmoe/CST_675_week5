@@ -1,0 +1,19 @@
+# Smoke test for the low-level training pipeline: a few thousand steps, seconds on a laptop CPU.
+extends: default.yaml
+
+experiment:
+  name: smoke_low_level
+
+training:
+  low_level:
+    total_timesteps: 4096
+    n_envs: 2
+    curve_eval_seeds: 2
+    ppo:
+      n_steps: 64
+      batch_size: 128
+      n_epochs: 2
+
+evaluation:
+  seeds: {start: 10000, count: 2}
+  interval_steps: 256

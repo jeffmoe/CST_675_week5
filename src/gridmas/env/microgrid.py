@@ -32,6 +32,7 @@ class MicrogridParallelEnv(ParallelEnv):
     """
 
     metadata = {"name": "gridmas_microgrid_v0", "render_modes": [], "is_parallelizable": True}
+    render_mode = None
 
     def __init__(self, config: EnvConfig | None = None, reward_mode: str | None = None):
         cfg = config if config is not None else EnvConfig()

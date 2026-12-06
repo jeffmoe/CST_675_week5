@@ -10,3 +10,4 @@ stable-baselines3==2.9.2
 matplotlib==3.11.2
 pyyaml==6.0.4
 pytest==9.2.0
+tensorboard==2.22.0

@@ -1,0 +1,10 @@
+{
+  "name": "low_level_seed0",
+  "total_timesteps": 200704,
+  "env_steps": 50176,
+  "train_time_s": 48.0,
+  "steps_to_convergence_env": 45056.0,
+  "model": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\checkpoints\\low_level_seed0.zip",
+  "curve": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\results\\low_level_seed0_curve.csv",
+  "tracking": "C:\\Users\\jefft\\Documents\\Code Projects\\CST_675_week5\\results\\low_level_seed0_tracking.csv"
+}
