@@ -357,17 +357,24 @@ Sums run over `t` within an episode and, where stated, over houses.
 | Peak load vs limit | `max_t F_t / L` |
 | Solar self-consumption | `1 − Σ(export + curt) / Σ pv`, at community level. Exports may include battery energy, so this is a lower bound. |
 | Curtailed energy | `Σ_t CURT_t` (kWh/day) |
-| Mean episode reward | Mean over evaluation days of the summed extrinsic reward under the scheme the policy was trained on. Comparable only within one reward scheme; compare across schemes using costs. |
+| Mean episode reward | Mean over evaluation days of the summed extrinsic reward under the scheme the policy was trained on, averaged over agents. Comparable only within one reward scheme; compare across schemes using costs. Non-learned baselines report both schemes. |
 | Steps to convergence | Evaluate every 5,000 env steps on evaluation seeds 10000–10009. Smooth with a moving average of 3. Let `R0` be the first evaluation and `R_f` the mean of the last 3. Convergence is the first env step after which the smoothed reward stays ≥ `R0 + 0.9·(R_f − R0)` for all later evaluations. One env step is one hour for all agents. |
 | Training time | Wall-clock seconds per run |
 
 ### 7.3 Baselines
 
 1. **No battery**: `u = 0`. This is the fairness reference.
-2. **Rule-based self-consumption**: charge from own surplus PV, discharge to cover own deficit, no
+2. **Random**: `u ~ Uniform(−1, 1)`, seeded per evaluation day. A floor for the reward scale.
+3. **Rule-based self-consumption**: charge from own surplus PV, discharge to cover own deficit, no
    grid charging.
-3. **Flat MARL**: same algorithm, acting on the primitive action, without hierarchy.
-4. **HRL with a rule-based low level**: the learned high level drives a proportional tracker
+4. **Community heuristic**: self-consumption, except that a house with own PV surplus **shares** it
+   (does not charge, so the surplus flows to the pool) when the community was short in the previous
+   hour: `(pool demand − pool supply)_{t−1} / L > threshold` (observation features 11 and 10, default
+   threshold 0). Otherwise it stores the surplus, and once the battery is full the env exports it
+   (sells). It triggers on *low* community supply: when supply is high, the pool is saturated and
+   shared energy would only spill to the utility at the feed-in price.
+5. **Flat MARL**: same algorithm, acting on the primitive action, without hierarchy.
+6. **HRL with a rule-based low level**: the learned high level drives a proportional tracker
    `v = clip((soc_ref − soc) / Δ_max, −1, 1)`. This tests whether the learned low level adds value
    (C8).
 
