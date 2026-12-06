@@ -1,0 +1,14 @@
+# Default experiment configuration for gridmas.
+# Sections are placeholders; values will be filled in as components are implemented.
+
+experiment: {}
+
+env: {}
+
+agents: {}
+
+hrl: {}
+
+training: {}
+
+evaluation: {}

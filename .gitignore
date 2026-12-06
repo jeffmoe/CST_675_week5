@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- gridmas project ---
+# Virtual environments (venv/, .venv are also covered above)
+venv/
+.venv/
+
+# TensorBoard logs
+runs/
+
+# Model checkpoints and saved SB3 models
+checkpoints/
+*.zip
+
+# Results are committed: keep results/*.csv and results/plots/ tracked
+!results/
+!results/*.csv
+!results/plots/
