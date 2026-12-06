@@ -364,7 +364,7 @@ Sums run over `t` within an episode and, where stated, over houses.
 | Solar self-consumption | `1 − Σ(export + curt) / Σ pv`, at community level. Exports may include battery energy, so this is a lower bound. |
 | Curtailed energy | `Σ_t CURT_t` (kWh/day) |
 | Mean episode reward | Mean over evaluation days of the summed extrinsic reward under the scheme the policy was trained on, averaged over agents. Comparable only within one reward scheme; compare across schemes using costs. Non-learned baselines report both schemes. |
-| Steps to convergence | Evaluate every 5,000 env steps on evaluation seeds 10000–10009. Smooth with a moving average of 3. Let `R0` be the first evaluation and `R_f` the mean of the last 3. Convergence is the first env step after which the smoothed reward stays ≥ `R0 + 0.9·(R_f − R0)` for all later evaluations. One env step is one hour for all agents. |
+| Steps to convergence | Evaluate every 5,000 env steps on evaluation seeds 10000–10009. Smooth with a trailing moving average of 3. The final plateau `R_f` is the mean of the last 3 evaluations. Convergence is the first env step from which the smoothed reward stays within 5 % of the plateau (`|smooth − R_f| ≤ 0.05·|R_f|`) for all later evaluations. A curve still rising at the end therefore converges only at its last point, which should be read as "not converged". One env step is one hour for all agents. |
 | Training time | Wall-clock seconds per run |
 
 ### 7.3 Baselines
@@ -444,7 +444,7 @@ Every reinforcement-learning method runs under both the cooperative and the comp
 | `training.reward` | `cooperative` \| `competitive` | `training.seeds` | (0, 1, 2) |
 | `reward.lambda_overload` | 1.0 | `reward.lambda_curtail` | 0.10 |
 | `reward.p_term` | 0.10 | `evaluation.seeds` | 10000–10029 |
-| `evaluation.interval_steps` | 5000 | `evaluation.convergence_frac` | 0.9 |
+| `evaluation.interval_steps` | 5000 | `evaluation.convergence_tol` | 0.05 |
 
 Network size, set by the project rules: MLP with 2 hidden layers of 64 units for every policy and
 critic.

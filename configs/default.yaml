@@ -103,4 +103,4 @@ training:
 evaluation:
   seeds: {start: 10000, count: 30}   # held-out days 10000-10029, disjoint from training
   interval_steps: 5000              # env steps between evaluations during training
-  convergence_frac: 0.9
+  convergence_tol: 0.05             # converged once the rolling mean stays within 5% of the plateau

@@ -102,14 +102,18 @@ def test_jain_index(x, expected):
 
 def test_steps_to_convergence():
     steps = [0, 5000, 10000, 15000, 20000, 25000]
-    # R0 = -10, R_f = -2 -> threshold -2.8. Smoothed: -10, -8, -6.33, -3.67, -2.33, -2.
-    assert steps_to_convergence(steps, [-10, -6, -3, -2, -2, -2]) == 20000
-    # A later collapse resets convergence. R0 = -10, R_f = -1 -> threshold -1.9.
-    # Smoothed: -10, -5.5, -4, -1, -4, -7, -10, -7, -4, -1: only the last point stays above.
+    # Plateau R_f = -2, band +-0.1. Rolling means: -10, -6, -4.67, -2, -2, -2 -> inside from index 3.
+    assert steps_to_convergence(steps, [-10, -2, -2, -2, -2, -2]) == 15000
+    # Slower approach: rolling means -10, -8, -6.33, -3.67, -2.33, -2 -> only the last is inside.
+    assert steps_to_convergence(steps, [-10, -6, -3, -2, -2, -2]) == 25000
+    # A wider tolerance (20% -> band +-0.4) accepts -2.33 as well.
+    assert steps_to_convergence(steps, [-10, -6, -3, -2, -2, -2], tol=0.2) == 20000
+    # A later collapse resets convergence. Rolling means: -10, -5.5, -4, -1, -4, -7, -10, -7, -4, -1.
     long_steps = list(range(0, 50000, 5000))
     collapse = [-10, -1, -1, -1, -10, -10, -10, -1, -1, -1]
     assert steps_to_convergence(long_steps, collapse) == 45000
-    assert np.isnan(steps_to_convergence(steps, [-2, -3, -4, -5, -5, -5]))   # never improved
+    # Already flat from the start: converged at the first evaluation.
+    assert steps_to_convergence(steps, [-2.0] * 6) == 0
 
 
 # ---------------------------------------------------------------- baseline policies
@@ -157,3 +161,25 @@ def test_no_battery_is_its_own_fairness_reference():
     assert (df["fairness_jain"] == 1.0).all()
     assert (df["houses_worse_off"] == 0).all()
     assert np.allclose(df[[f"savings_house_{i}" for i in range(4)]], 0.0)
+
+
+# ---------------------------------------------------------------- strategy summary
+def test_summarize_strategies_std_basis():
+    from gridmas.evaluation.experiments import METRICS, STRATEGIES, summarize_strategies
+
+    rows = []
+    for s in STRATEGIES:
+        for train_seed in ((0, 1, 2) if s.learned else (-1,)):
+            for day, value in zip((10000, 10001), (1.0, 3.0)):
+                v = value + (10.0 * train_seed if s.learned else 0.0)
+                rows.append({"strategy": s.key, "train_seed": train_seed, "day": day, **dict.fromkeys(METRICS, v)})
+    out = summarize_strategies(pd.DataFrame(rows)).set_index("key")
+    # Rules: mean and std across days (values 1 and 3).
+    assert out.loc["random", "community_cost_mean"] == pytest.approx(2.0)
+    assert out.loc["random", "community_cost_std"] == pytest.approx(np.std([1, 3], ddof=1))
+    assert out.loc["random", "std_over"] == "evaluation days"
+    # Learned: day-means per seed are 2, 12, 22 -> mean 12, std 10 across training seeds.
+    assert out.loc["high_cooperative", "community_cost_mean"] == pytest.approx(12.0)
+    assert out.loc["high_cooperative", "community_cost_std"] == pytest.approx(10.0)
+    assert out.loc["high_cooperative", "std_over"] == "training seeds"
+    assert out.loc["high_cooperative", "n"] == 3

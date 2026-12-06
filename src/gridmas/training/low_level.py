@@ -119,7 +119,7 @@ def train_low_level(cfg: dict[str, Any], out_root: str | Path = ".") -> dict[str
     ev = curve.dropna(subset=["eval_episode_intrinsic_reward"])
     convergence = steps_to_convergence(
         ev["env_steps"].tolist(), ev["eval_episode_intrinsic_reward"].tolist(),
-        frac=float(cfg["evaluation"].get("convergence_frac", 0.9)),
+        tol=float(cfg["evaluation"].get("convergence_tol", 0.05)),
     )
 
     # Final goal-tracking accuracy on the held-out days, against reference low levels.

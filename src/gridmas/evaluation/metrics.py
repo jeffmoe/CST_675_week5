@@ -66,23 +66,21 @@ def episode_metrics(
 
 
 def steps_to_convergence(
-    steps: Sequence[int], rewards: Sequence[float], frac: float = 0.9, window: int = 3
+    steps: Sequence[int], rewards: Sequence[float], tol: float = 0.05, window: int = 3
 ) -> float:
-    """First eval step after which the smoothed reward stays >= R0 + frac*(R_f - R0).
+    """First eval step from which the rolling mean stays within ``tol`` of the final plateau.
 
-    R0 is the first raw evaluation, R_f the mean of the last ``window`` raw evaluations,
-    smoothing is a trailing moving average of ``window``. NaN if the curve never improved.
+    Rolling mean: trailing, ``window`` evaluations. Plateau R_f: mean of the last ``window`` raw
+    evaluations. Converged at the earliest step i such that |smooth_j - R_f| <= tol * |R_f| for
+    every j >= i (design.md §7.2). Because the last smoothed point equals R_f, a step always exists.
     """
     r = np.asarray(rewards, dtype=float)
     if len(r) == 0:
         return float("nan")
-    r0, rf = r[0], r[-window:].mean()
-    if rf <= r0:
-        return float("nan")
+    rf = r[-window:].mean()
     smooth = pd.Series(r).rolling(window, min_periods=1).mean().to_numpy()
-    above = smooth >= r0 + frac * (rf - r0)
-    # Earliest index whose suffix is entirely above the threshold.
-    idx = len(above)
-    while idx > 0 and above[idx - 1]:
+    inside = np.abs(smooth - rf) <= tol * max(abs(rf), 1e-12)
+    idx = len(inside)
+    while idx > 0 and inside[idx - 1]:
         idx -= 1
-    return float(steps[idx]) if idx < len(above) else float("nan")
+    return float(steps[idx]) if idx < len(inside) else float("nan")

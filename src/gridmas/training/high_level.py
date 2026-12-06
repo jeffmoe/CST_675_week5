@@ -154,7 +154,7 @@ def train_run(
     curve.to_csv(dirs["results"] / f"{name}_curve.csv", index=False)
     pts = curve.dropna(subset=["eval_episode_reward"])
     convergence = steps_to_convergence(
-        pts["env_steps"].tolist(), pts["eval_episode_reward"].tolist(), float(ev.get("convergence_frac", 0.9))
+        pts["env_steps"].tolist(), pts["eval_episode_reward"].tolist(), tol=float(ev.get("convergence_tol", 0.05))
     )
     run_info = {"steps_to_convergence": convergence, "train_time_s": round(train_time, 1)}
     eval_df = setup.evaluate(model, eval_seeds(cfg), f"{level}_ppo", run_info)
